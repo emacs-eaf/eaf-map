@@ -1,20 +1,9 @@
 <template>
-  <div id="app">
-    <Main msg="EAF can now use Vue.js to write applications!"/>
-  </div>
+  <LeafletMap />
 </template>
 
-<script>
- import Main from './components/Main.vue'
-
- export default {
-   name: 'App',
-   components: {
-     Main
-   },
-   mounted() {
-   }
- }
+<script setup>
+import LeafletMap from './components/Main.vue'
 </script>
 
 <style>
@@ -25,6 +14,15 @@
    justify-content: center;
    width: 100%;
    height: 100%;
+ }
+
+ html {
+   font-family: ui-sans-serif, system-ui, sans-serif;
+   line-height: 1.5;
+ }
+
+ *, *::before, *::after {
+   box-sizing: border-box;
  }
 
  html, body {

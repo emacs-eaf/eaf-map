@@ -15,6 +15,20 @@ This repository provides the EAF OpenStreetMap application for the [Emacs Applic
 (require 'eaf-map)
 ```
 
+### Build the map frontend
+
+Use Node.js 22.13+ on the 22.x line or Node.js 24+. EAF builds the
+frontend during installation. You can also rebuild from a checkout.
+
+```sh
+npm ci
+npm run lint
+npm run build
+```
+
+EAF opens `dist/index.html` and provides the Qt WebChannel transport.
+The Vite build emits a deferred classic script for this local page.
+
 ### Gaode Map API
 If you have [Gaode Map API Key](https://lbs.amap.com), put fill key in ```~/.emacs.d/eaf/map/gaode_api_key.txt```, then eaf-map will use Gaode API instead OpenStreetMap API, API's response is much faster in China.
 

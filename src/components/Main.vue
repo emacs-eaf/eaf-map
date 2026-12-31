@@ -1,9 +1,6 @@
 <template>
   <div class="box">
-    <div
-      id="mapContainer"
-      class="h-full w-full">
-    </div>
+    <div id="mapContainer"></div>
     <div class="total-box">
       <div
         v-if="totalNumber > 0"
@@ -17,19 +14,14 @@
 <script>
  import { QWebChannel } from "qwebchannel";
  import "leaflet/dist/leaflet.css";
- import polyline from 'polyline';
+ import polyline from '@mapbox/polyline';
  import L from "leaflet";
 
  export default {
    name: "LeafletMap",
    data() {
      return {
-       map: null,
        places: [],
-       markers: [],
-       labels: [],
-       distanceLabels: [],
-       polyline: null,
        showDistanceTip: false,
        currentLatitude: 39,
        currentLongitude: 104,
@@ -40,15 +32,21 @@
    },
    watch: {
      places: {
-       // eslint-disable-next-line no-unused-vars
-       handler: function(val, oldVal) {
+       handler(val) {
          window.pyobject.vue_update_places(val);
        },
        deep: true
      }
    },
    created() {
-     // eslint-disable-next-line no-undef
+     // Keep Leaflet instances outside Vue's reactive proxies. Leaflet uses
+     // object identity when removing layers and detaching event handlers.
+     this.map = null;
+     this.markers = [];
+     this.labels = [];
+     this.distanceLabels = [];
+     this.polyline = null;
+
      new QWebChannel(qt.webChannelTransport, channel => {
        window.pyobject = channel.objects.pyobject;
      });
@@ -115,14 +113,8 @@
      addNewPlace(placeName, placeLongitude, placeLatitude, order) {
        if (order == -1) {
          this.places.push([placeName, placeLongitude, placeLatitude]);
-
-         const marker = this.buildMarker(placeLatitude, placeLongitude);
-         this.markers.push(marker);
        } else {
          this.places.splice(order, 0, [placeName, placeLongitude, placeLatitude]);
-
-         const marker = this.buildMarker(placeLatitude, placeLongitude);
-         this.markers.splice(order, 0, marker);
        }
 
        this.updatePlaces(this.places);
@@ -280,7 +272,7 @@
        }
      }
    },
-   onBeforeUnmount() {
+   beforeUnmount() {
      if (this.map) {
        this.map.remove();
      }
@@ -289,12 +281,12 @@
 </script>
 
 <style scoped>
- .box {
+ .box, #mapContainer {
    width: 100%;
    height: 100%;
  }
 
- ::v-deep .place-label {
+ :deep(.place-label) {
    color: #333;
    display: flex;
    flex-direction: column;
@@ -307,7 +299,7 @@
    text-align: center;
  }
 
- ::v-deep .distance-label {
+ :deep(.distance-label) {
    color: #333;
    background-color: #FCF3CFCC;
    border-radius: 5px;
@@ -321,7 +313,7 @@
    text-align: center;
  }
 
- ::v-deep .count-label {
+ :deep(.count-label) {
    color: #333;
    background-color: #FCF3CF;
    border-radius: 10px;
